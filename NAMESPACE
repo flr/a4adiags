@@ -21,5 +21,7 @@ export(
  
 exportMethods(
   "plotRunstest",
-  "runstest"
+  "runstest",
+  "retro"
 ) 
+exportClasses(a4aRetro)

@@ -1,12 +1,26 @@
 # retro.R - Retrospective runs for a4a models
 # a4adiags/R/retro.R
 
-# Author: Ernesto Jardim <ernesto.jardim@ipma.pt>
+# Author: Danai Mantopoulou Palouka <Danai.MANTOPOULOU-PALOUKA@ec.europa.eu>
 #
 # Distributed under the terms of the EUPL-1.2
 
+#' S4 class \code{a4aRetro}
+#'
+#' The \code{a4aRetro} class extends \code{FLStocks} to store the outcome of retrospective analysis of the a4a stock assessment fit.
+#'
+#' @docType class
+#' @name a4aRetro-class
+#' @rdname a4aRetro-class
+#' @aliases a4aRetro-class
+
+setClass("a4aRetro", contain="FLStocks")
+
 # retro {{{ ----
 
+#' @rdname a4aRetro-class
+#' @aliases a4aRetro a4aRetro-methods a4aRetro,a4aFit-method
+#' @template bothargs
 #' Retrospective Analysis for FLa4a Assessments
 #'
 #' Runs a retrospective analysis on an existing `FLa4a` assessment fit. 
@@ -34,12 +48,18 @@
 #' retros <- retro(stk = ple4, idxs = idxs, fit = fit, peels = 5)
 #' }
  
-retro <- function(stk, idxs, fit, peels = 5, kfrac = 0.3) {
 
-  strip_formula <- function(mod) {
-    as.formula(paste(deparse(formula(mod)), collapse = " "))
-  }
-  
+setGeneric("retro", function(object, ...) standardGeneric("retro"))
+
+setMethod("retro", signature(object="a4aFit"), function(object, stk, idxs, peels = 5, kfrac = 0.3, ...) {
+	args <- list(...)
+
+	fit <- object
+
+	strip_formula <- function(mod) {
+      as.formula(paste(deparse(formula(mod)), collapse = " "))
+    }
+
   fmod_base  <- strip_formula(fmodel(fit))
   srmod_base <- strip_formula(srmodel(fit))
   n1mod      <- strip_formula(n1model(fit))
@@ -67,20 +87,38 @@ retro <- function(stk, idxs, fit, peels = 5, kfrac = 0.3) {
     yr <- range(stk)["maxyear"] - x
     stk_sub <- window(stk, end = yr)
     idx_sub <- FLIndices(window(idxs, end = yr))
-    
+
     fmod_sub  <- if(x > 0) adjust_knots(fmod_base, x, kfrac) else fmod_base
     srmod_sub <- if(x > 0) adjust_knots(srmod_base, x, kfrac) else srmod_base
-    
-    fit_sub <- sca(stk_sub, idx_sub, 
-                   fmodel = fmod_sub, 
-                   srmodel = srmod_sub, 
-                   qmodel = qmod, 
-                   n1model = n1mod, 
-                   vmodel = vmod)
-                   
+
+    fit_sub <- suppressWarnings(sca(stk_sub, idx_sub,
+                   fmodel = fmod_sub,
+                   srmodel = srmod_sub,
+                   qmodel = qmod,
+                   n1model = n1mod,
+                   vmodel = vmod))
+
     stk_sub + fit_sub
   })
   names(lst0) <- ac(seq(range(stk)["maxyear"],range(stk)["maxyear"] - peels))
+  lst0[[1]] <- stk + simulate(fit, 500)
   FLStocks(lst0)
-}
-# }}}
+
+	# out
+	new("a4aRetro", FLStocks(lst0))
+  }
+)
+
+setMethod("plot", c("a4aRetro", "missing"), function(x, y=missing, ...){
+  args <- list(...)
+  pills <- length(x) - 1
+  xx <- x[[1]]
+  x[[1]] <- qapply(xx, iterMedians)
+  mohn_ssb <- icesAdvice::mohn(mohnMatrix(x, ssb), peels = pills)
+  mohn_f   <- icesAdvice::mohn(mohnMatrix(x, fbar), peels = pills)
+  mohn_r   <- icesAdvice::mohn(mohnMatrix(x, rec), peels = pills)
+
+  xx -> x[[1]]
+  x <- as(stks, "FLStocks")
+  ggplotFL::plot(x) + ggplot2::labs(subtitle = sprintf("Mohn's rho: SSB = %.3f  |  Fbar = %.3f | Recruitment = %.3f", mohn_ssb, mohn_f, mohn_r))
+})

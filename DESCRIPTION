@@ -1,6 +1,6 @@
 Package: a4adiags
 Title: Additional Diagnostics for FLa4a stock Assessment Models
-Version: 0.1.6
+Version: 0.2
 Authors@R: c(
   person("Iago", "Mosqueira", email = "iago.mosqueira@wur.nl",
     role = c("aut", "cre"), comment = c(ORCID = "0000-0002-3252-0591")),
@@ -25,7 +25,8 @@ Imports:
 Suggests:
   knitr,
   rmarkdown,
-  doParallel
+  doParallel,
+  icesAdvice
 VignetteBuilder: knitr
 Additional_repositories: http://flr-project.org/R
 LazyData: true
