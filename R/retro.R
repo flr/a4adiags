@@ -48,7 +48,6 @@ setClass("a4aRetro", contain="FLStocks")
 #' retros <- retro(stk = ple4, idxs = idxs, fit = fit, peels = 5)
 #' }
  
-
 setGeneric("retro", function(object, ...) standardGeneric("retro"))
 
 setMethod("retro", signature(object="a4aFit"), function(object, stk, idxs, peels = 5, kfrac = 0.3, ...) {
@@ -122,3 +121,18 @@ setMethod("plot", c("a4aRetro", "missing"), function(x, y=missing, ...){
   x <- as(stks, "FLStocks")
   ggplotFL::plot(x) + ggplot2::labs(subtitle = sprintf("Mohn's rho: SSB = %.3f  |  Fbar = %.3f | Recruitment = %.3f", mohn_ssb, mohn_f, mohn_r))
 })
+
+setGeneric("mohn", function(object, ...) standardGeneric("mohn"))
+
+setMethod("mohn", c("a4aRetro"), function(object, ...){
+  pills <- length(object) - 1
+  xx <- object[[1]]
+  object[[1]] <- qapply(xx, iterMedians)
+  mohn_ssb <- icesAdvice::mohn(mohnMatrix(object, ssb), peels = pills)
+  mohn_f   <- icesAdvice::mohn(mohnMatrix(object, fbar), peels = pills)
+  mohn_r   <- icesAdvice::mohn(mohnMatrix(object, rec), peels = pills)
+  data.frame(metric=c("SSB", "Fbar", "R"), mohn=c(mohn_ssb, mohn_f, mohn_r))
+
+})
+
+
