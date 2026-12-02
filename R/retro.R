@@ -101,12 +101,12 @@ setMethod("retro", signature(object="a4aFit"), function(object, stk, idxs, peels
     stk_sub + fit_sub
   })
   names(lst0) <- ac(seq(range(stk)["maxyear"],range(stk)["maxyear"] - peels))
-  lst0[[1]] <- stk + simulate(fit, 500)
-  FLStocks(lst0)
-
-	# out
-	new("a4aRetro", FLStocks(lst0))
+  if(is(fit, "a4aFitSA")){
+    lst0[[1]] <- stk + simulate(fit, 500)
   }
+  # out
+  new("a4aRetro", FLStocks(lst0))
+}
 )
 
 setMethod("plot", c("a4aRetro", "missing"), function(x, y=missing, ...){
