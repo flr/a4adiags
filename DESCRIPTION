@@ -1,12 +1,15 @@
 Package: a4adiags
 Title: Additional Diagnostics for FLa4a stock Assessment Models
-Version: 0.2
+Version: 0.2.0
 Authors@R: c(
+  person("Ernesto", "Jardim", email = "ernesto.jardim@ipma.pt",
+    role = c("aut", "cre"), comment = c(ORCID = "0000-0003-4695-825X")),
   person("Iago", "Mosqueira", email = "iago.mosqueira@wur.nl",
-    role = c("aut", "cre"), comment = c(ORCID = "0000-0002-3252-0591")),
+    role = c("aut"), comment = c(ORCID = "0000-0002-3252-0591")),
   person("Henning", "Winker", email = "henning.winker@ec.europa.eu",
     role = c("aut")),
-  person("European Union", role = c("fnd", "cph")))
+  person("European Union", role = c("fnd", "cph")),
+  person("Danai", "MANTOPOULOU PALOUKA", email = "Danai.MANTOPOULOU-PALOUKA@ec.europa.eu", role = c("ctb")))
 Description: A series of extra diagnostics for the FLa4a model, including
   prediction skill through restrospective prediction of model inputs and runs
   tests. Contains ggplot-based plot funtions of diagnostics outputs.
