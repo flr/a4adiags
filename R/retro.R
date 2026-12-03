@@ -118,7 +118,7 @@ setMethod("plot", c("a4aRetro", "missing"), function(x, y=missing, ...){
   mohn_r   <- icesAdvice::mohn(mohnMatrix(x, rec), peels = pills)
 
   xx -> x[[1]]
-  x <- as(stks, "FLStocks")
+  x <- as(x, "FLStocks")
   ggplotFL::plot(x) + ggplot2::labs(subtitle = sprintf("Mohn's rho: SSB = %.3f  |  Fbar = %.3f | Recruitment = %.3f", mohn_ssb, mohn_f, mohn_r))
 })
 
